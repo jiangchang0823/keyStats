@@ -2,27 +2,72 @@ import Cocoa
 
 @main
 class AppDelegate: NSObject, NSApplicationDelegate {
-    
+
     private var menuBarController: MenuBarController?
     private var permissionCheckTimer: Timer?
     private var permissionCheckCount = 0
     private let maxPermissionChecks = 150 // 5分钟后停止（2秒间隔 × 150次）
     private let launchAtLoginPromptedKey = "launchAtLoginPrompted"
-    
+
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // 初始化菜单栏控制器
         menuBarController = MenuBarController()
         applyAppIcon()
-        
+
+        // 监听权限状态变化
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handlePermissionStatusChanged(_:)),
+            name: InputMonitor.permissionStatusChangedNotification,
+            object: nil
+        )
+
         // 检查并请求辅助功能权限
         checkAndRequestPermission()
+
+        // 初始化排行榜功能：注册用户并启动上传服务
+        SettingsManager.shared.registerUserIfNeeded()
+        if SettingsManager.shared.isUploadEnabled && SettingsManager.shared.hasValidNickname {
+            StatsUploader.shared.startUploading()
+        }
     }
-    
+
     func applicationWillTerminate(_ aNotification: Notification) {
+        // 移除通知监听
+        NotificationCenter.default.removeObserver(self)
+        // 停止上传服务
+        StatsUploader.shared.stopUploading()
         // 停止输入监听
         InputMonitor.shared.stopMonitoring()
         permissionCheckTimer?.invalidate()
         StatsManager.shared.flushPendingSave()
+    }
+
+    @objc private func handlePermissionStatusChanged(_ notification: Notification) {
+        guard let hasPermission = notification.userInfo?["hasPermission"] as? Bool else { return }
+
+        DispatchQueue.main.async { [weak self] in
+            if hasPermission {
+                print("✅ 权限已恢复")
+                self?.promptLaunchAtLoginIfNeeded()
+            } else {
+                print("⚠️ 权限已丢失，显示权限提示...")
+                self?.showPermissionLostAlert()
+            }
+        }
+    }
+
+    private func showPermissionLostAlert() {
+        let alert = NSAlert()
+        alert.messageText = "辅助功能权限已丢失"
+        alert.informativeText = "KeyStats 需要辅助功能权限才能监听键盘和鼠标事件。\n\n请在系统设置中重新授权。"
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "打开系统设置")
+        alert.addButton(withTitle: "稍后")
+
+        if alert.runModal() == .alertFirstButtonReturn {
+            openAccessibilitySettings()
+        }
     }
     
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

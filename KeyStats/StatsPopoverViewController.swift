@@ -29,8 +29,9 @@ class StatsPopoverViewController: NSViewController {
     // 底部按钮
     private var resetButton: NSButton!
     private var quitButton: NSButton!
-    private var permissionButton: NSButton!
+    private var permissionStatusView: PermissionStatusView!
     private var launchAtLoginButton: NSButton!
+    private var leaderboardSettingsButton: NSButton!
     
     // MARK: - 生命周期
     
@@ -75,11 +76,12 @@ class StatsPopoverViewController: NSViewController {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(titleLabel)
         
-        permissionButton = NSButton(title: NSLocalizedString("button.permission", comment: ""), target: self, action: #selector(requestPermission))
-        permissionButton.bezelStyle = .rounded
-        permissionButton.controlSize = .regular
-        permissionButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(permissionButton)
+        permissionStatusView = PermissionStatusView()
+        permissionStatusView.translatesAutoresizingMaskIntoConstraints = false
+        permissionStatusView.onTap = { [weak self] in
+            self?.handlePermissionStatusTap()
+        }
+        view.addSubview(permissionStatusView)
 
         // 分隔线
         let separator = NSBox()
@@ -228,16 +230,22 @@ class StatsPopoverViewController: NSViewController {
         buttonStack.spacing = 12
         buttonStack.translatesAutoresizingMaskIntoConstraints = false
         
+        // 排行榜设置按钮
+        leaderboardSettingsButton = NSButton(title: NSLocalizedString("button.leaderboard", comment: "排行榜"), target: self, action: #selector(openLeaderboardSettings))
+        leaderboardSettingsButton.bezelStyle = .rounded
+        leaderboardSettingsButton.controlSize = .regular
+
         // 重置按钮
         resetButton = NSButton(title: NSLocalizedString("button.reset", comment: ""), target: self, action: #selector(resetStats))
         resetButton.bezelStyle = .rounded
         resetButton.controlSize = .regular
-        
+
         // 退出按钮
         quitButton = NSButton(title: NSLocalizedString("button.quit", comment: ""), target: self, action: #selector(quitApp))
         quitButton.bezelStyle = .rounded
         quitButton.controlSize = .regular
-        
+
+        buttonStack.addArrangedSubview(leaderboardSettingsButton)
         buttonStack.addArrangedSubview(resetButton)
         buttonStack.addArrangedSubview(quitButton)
 
@@ -266,8 +274,8 @@ class StatsPopoverViewController: NSViewController {
             titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
 
-            permissionButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
-            permissionButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            permissionStatusView.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            permissionStatusView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             
             // 分隔线
             separator.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 12),
@@ -359,7 +367,7 @@ class StatsPopoverViewController: NSViewController {
         scrollDistanceView.updateValue(stats.formattedScrollDistance)
         updateKeyBreakdown()
         updateHistorySection()
-        updatePermissionButtonVisibility()
+        updatePermissionStatus()
         updateLaunchAtLoginState()
     }
 
@@ -425,8 +433,10 @@ class StatsPopoverViewController: NSViewController {
         updateHistorySection()
     }
 
-    private func updatePermissionButtonVisibility() {
-        permissionButton.isHidden = InputMonitor.shared.hasAccessibilityPermission()
+    private func updatePermissionStatus() {
+        let hasPermission = InputMonitor.shared.hasAccessibilityPermission()
+        let monitoringStatus = InputMonitor.shared.monitoringStatus
+        permissionStatusView.update(hasPermission: hasPermission, status: monitoringStatus)
     }
 
     private func updateLaunchAtLoginState() {
@@ -434,9 +444,8 @@ class StatsPopoverViewController: NSViewController {
     }
 
     private func focusPrimaryControl() {
-        if !permissionButton.isHidden {
-            view.window?.makeFirstResponder(permissionButton)
-        }
+        // 默认聚焦到第一个控件
+        view.window?.makeFirstResponder(rangeControl)
     }
     
     private func updateHistorySection() {
@@ -479,7 +488,11 @@ class StatsPopoverViewController: NSViewController {
     }
     
     // MARK: - 按钮操作
-    
+
+    @objc private func openLeaderboardSettings() {
+        SettingsWindowController.shared.showWindow()
+    }
+
     @objc private func resetStats() {
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("stats.reset.title", comment: "")
@@ -493,10 +506,12 @@ class StatsPopoverViewController: NSViewController {
         }
     }
 
-    @objc private func requestPermission() {
-        _ = InputMonitor.shared.checkAccessibilityPermission()
-        openAccessibilitySettings()
-        updatePermissionButtonVisibility()
+    private func handlePermissionStatusTap() {
+        if !InputMonitor.shared.hasAccessibilityPermission() {
+            _ = InputMonitor.shared.checkAccessibilityPermission()
+            openAccessibilitySettings()
+        }
+        updatePermissionStatus()
     }
     
     @objc private func quitApp() {
@@ -526,6 +541,92 @@ class StatsPopoverViewController: NSViewController {
     private func openAccessibilitySettings() {
         let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
         NSWorkspace.shared.open(url)
+    }
+}
+
+// MARK: - 权限状态视图
+
+class PermissionStatusView: NSView {
+    private var statusIndicator: NSView!
+    private var statusLabel: NSTextField!
+    var onTap: (() -> Void)?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+
+    private func setupUI() {
+        // 状态指示圆点
+        statusIndicator = NSView()
+        statusIndicator.wantsLayer = true
+        statusIndicator.layer?.cornerRadius = 4
+        statusIndicator.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(statusIndicator)
+
+        // 状态文字
+        statusLabel = NSTextField(labelWithString: "")
+        statusLabel.font = NSFont.systemFont(ofSize: 11, weight: .medium)
+        statusLabel.textColor = .secondaryLabelColor
+        statusLabel.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(statusLabel)
+
+        NSLayoutConstraint.activate([
+            statusIndicator.leadingAnchor.constraint(equalTo: leadingAnchor),
+            statusIndicator.centerYAnchor.constraint(equalTo: centerYAnchor),
+            statusIndicator.widthAnchor.constraint(equalToConstant: 8),
+            statusIndicator.heightAnchor.constraint(equalToConstant: 8),
+
+            statusLabel.leadingAnchor.constraint(equalTo: statusIndicator.trailingAnchor, constant: 4),
+            statusLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
+            statusLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+
+            heightAnchor.constraint(equalToConstant: 20)
+        ])
+
+        // 添加点击手势
+        let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(handleClick))
+        addGestureRecognizer(clickGesture)
+
+        // 添加 hover 效果
+        let trackingArea = NSTrackingArea(
+            rect: bounds,
+            options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(trackingArea)
+    }
+
+    func update(hasPermission: Bool, status: String) {
+        if hasPermission {
+            statusIndicator.layer?.backgroundColor = NSColor.systemGreen.cgColor
+            statusLabel.stringValue = NSLocalizedString("permission.status.active", comment: "正常")
+            statusLabel.textColor = .secondaryLabelColor
+        } else {
+            statusIndicator.layer?.backgroundColor = NSColor.systemRed.cgColor
+            statusLabel.stringValue = NSLocalizedString("permission.status.noPermission", comment: "无权限")
+            statusLabel.textColor = .systemRed
+        }
+    }
+
+    @objc private func handleClick() {
+        onTap?()
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        if !InputMonitor.shared.hasAccessibilityPermission() {
+            NSCursor.pointingHand.push()
+        }
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        NSCursor.pop()
     }
 }
 

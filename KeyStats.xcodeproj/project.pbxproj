@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2B209B0D2F10E37300DD016B /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B0A2F10E37300DD016B /* SettingsManager.swift */; };
+		2B209B0E2F10E37300DD016B /* StatsUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B082F10E37300DD016B /* StatsUploader.swift */; };
+		2B209B0F2F10E37300DD016B /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B0B2F10E37300DD016B /* SettingsWindowController.swift */; };
+		2B209B102F10E37300DD016B /* APIEndpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B052F10E37300DD016B /* APIEndpoints.swift */; };
+		2B209B112F10E37300DD016B /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B042F10E37300DD016B /* APIClient.swift */; };
+		2B209B122F10E37300DD016B /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B062F10E37300DD016B /* APIModels.swift */; };
+		2B209B142F10EB5700DD016B /* UploadLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B132F10EB5700DD016B /* UploadLogger.swift */; };
+		2B209B162F10EB7E00DD016B /* LogViewerWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B209B152F10EB7E00DD016B /* LogViewerWindowController.swift */; };
 		A1000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001 /* AppDelegate.swift */; };
 		A1000002 /* InputMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000002 /* InputMonitor.swift */; };
 		A1000003 /* StatsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000003 /* StatsManager.swift */; };
@@ -21,6 +29,14 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		2B209B042F10E37300DD016B /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		2B209B052F10E37300DD016B /* APIEndpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoints.swift; sourceTree = "<group>"; };
+		2B209B062F10E37300DD016B /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
+		2B209B082F10E37300DD016B /* StatsUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsUploader.swift; sourceTree = "<group>"; };
+		2B209B0A2F10E37300DD016B /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
+		2B209B0B2F10E37300DD016B /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		2B209B132F10EB5700DD016B /* UploadLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadLogger.swift; sourceTree = "<group>"; };
+		2B209B152F10EB7E00DD016B /* LogViewerWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogViewerWindowController.swift; sourceTree = "<group>"; };
 		A2000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A2000002 /* InputMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputMonitor.swift; sourceTree = "<group>"; };
 		A2000003 /* StatsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsManager.swift; sourceTree = "<group>"; };
@@ -49,6 +65,35 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2B209B072F10E37300DD016B /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				2B209B042F10E37300DD016B /* APIClient.swift */,
+				2B209B052F10E37300DD016B /* APIEndpoints.swift */,
+				2B209B062F10E37300DD016B /* APIModels.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		2B209B092F10E37300DD016B /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				2B209B132F10EB5700DD016B /* UploadLogger.swift */,
+				2B209B082F10E37300DD016B /* StatsUploader.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		2B209B0C2F10E37300DD016B /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				2B209B152F10EB7E00DD016B /* LogViewerWindowController.swift */,
+				2B209B0A2F10E37300DD016B /* SettingsManager.swift */,
+				2B209B0B2F10E37300DD016B /* SettingsWindowController.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
 		A5000001 = {
 			isa = PBXGroup;
 			children = (
@@ -60,6 +105,9 @@
 		A5000002 /* KeyStats */ = {
 			isa = PBXGroup;
 			children = (
+				2B209B072F10E37300DD016B /* Network */,
+				2B209B092F10E37300DD016B /* Services */,
+				2B209B0C2F10E37300DD016B /* Settings */,
 				A2000001 /* AppDelegate.swift */,
 				A2000002 /* InputMonitor.swift */,
 				A2000003 /* StatsManager.swift */,
@@ -160,8 +208,16 @@
 				A1000001 /* AppDelegate.swift in Sources */,
 				A1000002 /* InputMonitor.swift in Sources */,
 				A1000003 /* StatsManager.swift in Sources */,
+				2B209B142F10EB5700DD016B /* UploadLogger.swift in Sources */,
 				A1000004 /* MenuBarController.swift in Sources */,
 				A1000005 /* StatsPopoverViewController.swift in Sources */,
+				2B209B0D2F10E37300DD016B /* SettingsManager.swift in Sources */,
+				2B209B0E2F10E37300DD016B /* StatsUploader.swift in Sources */,
+				2B209B0F2F10E37300DD016B /* SettingsWindowController.swift in Sources */,
+				2B209B102F10E37300DD016B /* APIEndpoints.swift in Sources */,
+				2B209B162F10EB7E00DD016B /* LogViewerWindowController.swift in Sources */,
+				2B209B112F10E37300DD016B /* APIClient.swift in Sources */,
+				2B209B122F10E37300DD016B /* APIModels.swift in Sources */,
 				A1000008 /* MainWindowController.swift in Sources */,
 				A1000009 /* MainWindowViewController.swift in Sources */,
 				A1000011 /* LaunchAtLoginManager.swift in Sources */,

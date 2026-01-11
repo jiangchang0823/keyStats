@@ -1,8 +1,10 @@
 "permission.title" = "需要辅助功能权限";
-"permission.message" = "KeyStats 需要辅助功能权限来监听键盘和鼠标事件。\n\n请按照以下步骤授权：\n1. 点击“打开系统设置”\n2. 在“隐私与安全性”中找到“辅助功能”\n3. 启用 KeyStats 的权限\n\n授权后，应用将自动开始统计。";
+"permission.message" = "KeyStats 需要辅助功能权限来监听键盘和鼠标事件。\n\n请按照以下步骤授权：\n1. 点击\"打开系统设置\"\n2. 在\"隐私与安全性\"中找到\"辅助功能\"\n3. 启用 KeyStats 的权限\n\n授权后，应用将自动开始统计。";
 "permission.openSettings" = "打开系统设置";
 "permission.later" = "稍后";
 "button.permission" = "获取权限";
+"permission.status.active" = "正常";
+"permission.status.noPermission" = "无权限";
 "button.launchAtLogin" = "开机启动";
 "button.ok" = "确定";
 "launchAtLogin.prompt.title" = "是否开机启动？";
@@ -36,6 +38,7 @@
 
 "button.reset" = "重置统计";
 "button.quit" = "退出应用";
+"button.leaderboard" = "设置";
 
 "keyBreakdown.empty" = "暂无键位数据";
 
@@ -45,7 +48,7 @@
 "stats.reset.cancel" = "取消";
 
 "launchAtLogin.error.title" = "无法更新开机启动";
-"launchAtLogin.error.message" = "请前往“系统设置 > 通用 > 登录项”中启用 KeyStats。";
+"launchAtLogin.error.message" = "请前往\"系统设置 > 通用 > 登录项\"中启用 KeyStats。";
 
 "about.author" = "作者";
 "about.version" = "版本 %@ (%@)";

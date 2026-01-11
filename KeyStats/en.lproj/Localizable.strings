@@ -3,6 +3,8 @@
 "permission.openSettings" = "Open System Settings";
 "permission.later" = "Later";
 "button.permission" = "Grant Permission";
+"permission.status.active" = "Active";
+"permission.status.noPermission" = "No Permission";
 "button.launchAtLogin" = "Open at Login";
 "button.ok" = "OK";
 "launchAtLogin.prompt.title" = "Start at Login?";
@@ -36,6 +38,7 @@
 
 "button.reset" = "Reset Stats";
 "button.quit" = "Quit";
+"button.leaderboard" = "Settings";
 
 "keyBreakdown.empty" = "No key data yet";
 
